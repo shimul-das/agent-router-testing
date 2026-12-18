@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgentRouter API Test</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#0b1020;color:#e8ecf7;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+    main{width:min(760px,100%);background:#141c31;border:1px solid #293653;border-radius:18px;padding:28px;box-shadow:0 20px 60px #0005}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#aab6ce;font-size:14px}
+    label{display:block;margin:22px 0 8px;font-weight:600}textarea{width:100%;min-height:130px;resize:vertical;background:#0b1224;color:#fff;border:1px solid #344362;border-radius:10px;padding:13px;font:inherit}
+    button{margin-top:14px;background:#6d8cff;color:#071027;border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}button:disabled{opacity:.55;cursor:wait}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1224;border:1px solid #293653;padding:16px;border-radius:10px;min-height:80px}
+    .status{margin-top:18px;font-weight:650}.small{font-size:12px;color:#91a0bd;margin-top:14px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>AgentRouter API Test</h1>
+  <div class="muted">Server-side test · OpenAI-compatible Chat Completions</div>
+  <label for="prompt">Test prompt</label>
+  <textarea id="prompt">Reply with exactly: AgentRouter connection successful.</textarea>
+  <button id="run">Send test request</button>
+  <div class="status" id="status" aria-live="polite">Ready</div>
+  <pre id="output">The API response will appear here.</pre>
+  <div class="small">Your API key stays on the server. Never put it in browser JavaScript or commit it to Git.</div>
+</main>
+<script>
+const btn=document.getElementById('run'), statusEl=document.getElementById('status'), output=document.getElementById('output');
+btn.addEventListener('click', async()=>{
+  btn.disabled=true; statusEl.textContent='Sending request…'; output.textContent='';
+  try{
+    const r=await fetch('/api/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:document.getElementById('prompt').value})});
+    const data=await r.json();
+    statusEl.textContent=data.ok?'SUCCESS · HTTP '+r.status:'FAILED · HTTP '+r.status;
+    output.textContent=data.ok ? `${data.answer}\n\nModel: ${data.model}\nLatency: ${data.elapsedMs} ms\nUsage: ${JSON.stringify(data.usage)}` : JSON.stringify(data,null,2);
+  }catch(e){statusEl.textContent='Request failed';output.textContent=e.message}
+  finally{btn.disabled=false}
+});
+</script>
+</body>
+</html>
